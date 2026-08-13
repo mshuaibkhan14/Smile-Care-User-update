@@ -1,9 +1,3 @@
-/* ============================================================================
-   AboutSplit.css — styles for src/components/AboutSplit.jsx
-   Also used by: src/pages/Contact.jsx (.about-split__checklist)
-                 src/pages/ServiceDetail.jsx (.about-split, .about-split__checklist)
-   ============================================================================ */
-
 .about-split {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -1,9 +1,3 @@
-/* ============================================================================
-   PageHero.css — shared "inner page" header banner.
-   Used by: src/pages/About.jsx, BookAppointment.jsx, Contact.jsx,
-            Doctors.jsx, ServiceDetail.jsx, Services.jsx
-   ============================================================================ */
-
 .page-hero {
   background: var(--color-bg-tint);
   padding: 64px 0;

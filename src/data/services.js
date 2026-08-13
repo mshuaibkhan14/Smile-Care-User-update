@@ -1,5 +1,3 @@
-// Hardcoded in place of the old json-server /services endpoint.
-// See src/store/apiSlice.js — getServices reads straight from this array.
 export const services = [
   {
     id: 'general-dentistry',

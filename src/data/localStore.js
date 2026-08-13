@@ -1,11 +1,3 @@
-// ---- Client-side data store (replaces json-server entirely) ---------------
-// Services/dentists/testimonials are read-only, so they're just hardcoded
-// arrays (see services.js, dentists.js, testimonials.js). Users and
-// appointments are created at runtime (signup, booking), so they need
-// *some* persistence — localStorage stands in for a database. This means
-// data lives only in one browser and resets if the person clears site data,
-// but it needs zero backend/server to run or deploy.
-
 const USERS_KEY = 'smilecare_users';
 const APPOINTMENTS_KEY = 'smilecare_appointments';
 

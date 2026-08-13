@@ -1,4 +1,3 @@
-// Hardcoded in place of the old json-server /testimonials endpoint.
 export const testimonials = [
   {
     id: '1',

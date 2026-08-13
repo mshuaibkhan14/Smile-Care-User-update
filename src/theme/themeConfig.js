@@ -1,12 +1,3 @@
-// ============================================================================
-// THEME CONFIG — the single source of truth for the whole site.
-//
-// Every Ant Design component (Button, Card, Menu, Form...) reads its colors
-// and fonts from here automatically via <ConfigProvider theme={...}>.
-// To re-skin the entire site (e.g. green -> blue), you only ever need to
-// change the values in `brand` below, plus the mirrored CSS variables in
-// theme.css. Nothing else in the codebase should hardcode a color.
-// ============================================================================
 
 export const brand = {
   // Core brand color + shades

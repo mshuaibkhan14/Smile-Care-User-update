@@ -8,8 +8,6 @@ export default function MainLayout() {
   const location = useLocation();
   const topRef = useRef(null);
 
-  // useEffect + useRef: scroll to top and update document title on every
-  // route change (nested-route layout pattern from class: Layout -> Outlet).
   useEffect(() => {
     topRef.current?.scrollIntoView({ behavior: 'instant' });
     const titles = {

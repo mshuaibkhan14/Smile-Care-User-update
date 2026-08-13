@@ -8,13 +8,8 @@ export default function Contact() {
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
 
-  // Controlled form pattern: Ant Design's Form manages values via internal
-  // state tied to each Input, validated with declared rules — same concept
-  // as the Controlled Form taught in class, just using antd's Form API
-  // instead of manual useState per field.
   const onFinish = async (values) => {
     setSubmitting(true);
-    // Simulated submit — swap for a real POST to /contact once the backend exists.
     await new Promise((res) => setTimeout(res, 900));
     console.log('Contact form submitted:', values);
     message.success("Thanks! We'll get back to you within one business day.");

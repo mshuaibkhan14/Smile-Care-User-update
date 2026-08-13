@@ -1,15 +1,3 @@
-/* ============================================================================
-   theme.css — CSS-variable mirror of theme/themeConfig.js
-   Only for the handful of custom (non-Ant Design) elements: hero background,
-   section wrappers, gradients. Keep these values in sync with themeConfig.js.
-
-   Component/page-specific styles now live next to their component, e.g.
-   src/layouts/Navbar.css, src/components/Hero.css, src/pages/About.css.
-   Classes shared by several components/pages live next to the component
-   that "owns" them (with a comment noting the other consumers), or in
-   src/styles/ when no single component owns them (e.g. PageHero.css).
-   ============================================================================ */
-
 :root {
   --color-primary: #2D9E6B;
   --color-primary-hover: #268A5D;

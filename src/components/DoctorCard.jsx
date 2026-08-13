@@ -4,8 +4,6 @@ import './DoctorCard.css';
 
 const dayLabels = { Mon: 'Mon', Tue: 'Tue', Wed: 'Wed', Thu: 'Thu', Fri: 'Fri', Sat: 'Sat', Sun: 'Sun' };
 
-// React.memo — same render-optimization pattern as ServiceCard, useful once
-// this grid is driven by real (larger) data from the teammate's admin panel.
 function DoctorCard({ doctor }) {
   return (
     <div className="doctor-card">

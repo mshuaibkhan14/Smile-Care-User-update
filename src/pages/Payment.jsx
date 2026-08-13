@@ -6,10 +6,6 @@ import { useCreateAppointmentMutation } from '../store/apiSlice';
 import '../styles/PageHero.css';
 import './Payment.css';
 
-// Mock payment gateway — no real card processing happens here. It just
-// simulates a short "processing" delay before creating the appointment
-// record with feePaid: true, standing in for a real payment provider
-// webhook confirming the charge.
 export default function Payment() {
   const { state } = useLocation();
   const navigate = useNavigate();

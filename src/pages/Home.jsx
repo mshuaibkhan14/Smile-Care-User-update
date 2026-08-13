@@ -10,12 +10,7 @@ import CtaBanner from '../components/CtaBanner';
 import { Link } from 'react-router-dom';
 
 export default function Home() {
-  // RTK Query auto-generated hook: gives loading/error/data state for free,
-  // no manual useEffect + fetch + useState juggling needed.
   const { data: services, isLoading, isError } = useGetServicesQuery();
-
-  // useMemo — only take the first 6 for the homepage grid, recompute only
-  // when the underlying `services` reference actually changes.
   const featured = useMemo(() => (services ? services.slice(0, 6) : []), [services]);
 
   return (

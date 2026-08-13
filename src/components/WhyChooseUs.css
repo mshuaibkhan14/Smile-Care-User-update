@@ -1,7 +1,3 @@
-/* ============================================================================
-   WhyChooseUs.css — styles for src/components/WhyChooseUs.jsx
-   ============================================================================ */
-
 .why-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

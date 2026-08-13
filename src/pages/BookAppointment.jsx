@@ -8,10 +8,6 @@ import { disabledDateForDoctor, buildDoctorTokens, withAvailability, formatDocto
 import '../styles/PageHero.css';
 import './BookAppointment.css';
 
-// ---- useReducer wizard state ---------------------------------------------
-// Mirrors the class's TodoWithUseReducer pattern: a single reducer with
-// explicit action types instead of several useState calls, useful once a
-// form has multiple interdependent fields across multiple steps.
 function makeInitialState(user) {
   return {
     step: 0,

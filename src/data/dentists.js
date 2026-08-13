@@ -1,10 +1,3 @@
-// Hardcoded in place of the old json-server /dentists endpoint.
-// IDs are non-numeric slugs on purpose — keep it that way. When this data
-// lived in json-server, numeric-string ids ("1","2"...) broke equality
-// filtering because json-server coerced numeric-looking query values to
-// actual numbers before comparing. No longer relevant now that filtering
-// happens in plain JS (see apiSlice.js), but there's no reason to reintroduce
-// numeric-looking ids.
 export const dentists = [
   {
     id: 'dr-ayesha-khan',

@@ -1,9 +1,3 @@
-/* ============================================================================
-   ServiceCard.css — styles for src/components/ServiceCard.jsx
-   Also used by: src/pages/Home.jsx, src/pages/Services.jsx (.services-grid)
-                 src/pages/ServiceDetail.jsx (.service-card__icon)
-   ============================================================================ */
-
 .services-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

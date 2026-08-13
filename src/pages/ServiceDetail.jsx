@@ -9,7 +9,7 @@ import '../components/AboutSplit.css';
 import '../components/ServiceCard.css';
 
 export default function ServiceDetail() {
-  // useParams — reads the :serviceId dynamic segment from the URL.
+  
   const { serviceId } = useParams();
   const navigate = useNavigate();
   const { data: service, isLoading, isError } = useGetServiceByIdQuery(serviceId);
