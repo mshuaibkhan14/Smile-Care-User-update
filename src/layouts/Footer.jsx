@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { EnvironmentOutlined, PhoneOutlined, MailOutlined } from '@ant-design/icons';
-import logo from '../assets/green-logo.svg';
+// import logo from '../assets/green-logo.svg';
+import logo from '../assets/greent-teeth-logo.svg'
 import './Footer.css';
 
 export default function Footer() {

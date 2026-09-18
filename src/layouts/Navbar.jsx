@@ -14,7 +14,8 @@ import {
 import { useScrollPosition } from "../hooks/useScrollPosition";
 import { useShade } from "../theme/ThemeContext";
 import { openAuthModal, logout } from "../store/authSlice";
-import logo from "../assets/green-logo.svg";
+// import logo from "../assets/green-logo.svg";
+import logo from "../assets/greent-teeth-logo.svg"
 import "./Navbar.css";
 
 const navLinks = [
