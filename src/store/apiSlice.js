@@ -1,99 +1,123 @@
-import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
-import { services } from '../data/services';
-import { dentists } from '../data/dentists';
-import { testimonials } from '../data/testimonials';
-import { getUsers, saveUsers, getAppointments, saveAppointments, generateId } from '../data/localStore';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import api from '../api/axios';
 
-// RTK Query — the final stage in the course's data-fetching progression:
-// plain fetch in useEffect -> fetch+debounce -> custom useFetch hook
-// -> Redux Toolkit slice -> createAsyncThunk -> RTK Query (auto-generated
-// hooks, caching, loading states).
-//
-// No backend at all here — `fakeBaseQuery` lets every endpoint run a plain
-// JS function (`queryFn`) instead of making an HTTP request. Services,
-// dentists, and testimonials are hardcoded arrays (src/data/*.js). Users and
-// appointments are read from/written to localStorage (src/data/localStore.js)
-// so signup/login/booking still work and persist across a refresh, just
-// scoped to one browser instead of a shared server. Every component below
-// still uses the same generated hooks (useGetServicesQuery, etc.) — nothing
-// outside this file had to change.
+// Simple Axios baseQuery so RTK Query hooks (caching, loading states) use our axios instance
+const axiosBaseQuery =
+  () =>
+  async ({ url, method = 'GET', data, params }) => {
+    try {
+      const result = await api({ url, method, data, params });
+      return { data: result.data };
+    } catch (err) {
+      return {
+        error: {
+          status: err.response?.status,
+          data: err.response?.data || err.message,
+        },
+      };
+    }
+  };
+
 export const apiSlice = createApi({
   reducerPath: 'api',
-  baseQuery: fakeBaseQuery(),
+  baseQuery: axiosBaseQuery(),
   tagTypes: ['Services', 'Dentists', 'Testimonials', 'Appointments', 'Users'],
   endpoints: (builder) => ({
+    // ---- Services ----------------------------------------------------------
     getServices: builder.query({
-      queryFn: () => ({ data: services }),
+      query: () => ({ url: '/services' }),
       providesTags: ['Services'],
     }),
     getServiceById: builder.query({
-      queryFn: (id) => {
-        const found = services.find((s) => s.id === id);
-        return found ? { data: found } : { error: 'Service not found' };
-      },
+      query: (id) => ({ url: `/services/${id}` }),
       providesTags: (result, error, id) => [{ type: 'Services', id }],
     }),
+
+    // ---- Dentists ----------------------------------------------------------
     getDentists: builder.query({
-      queryFn: () => ({ data: dentists }),
+      query: () => ({ url: '/dentists' }),
       providesTags: ['Dentists'],
     }),
+
+    // ---- Testimonials ------------------------------------------------------
     getTestimonials: builder.query({
-      queryFn: () => ({ data: testimonials }),
+      query: () => ({ url: '/testimonials' }),
       providesTags: ['Testimonials'],
     }),
-    // Powers the token/slot picker — which tokens are already taken for this
-    // doctor on this date, so the UI can grey them out and block re-booking.
+
+    // ---- Appointments (CRUD) -----------------------------------------------
     getAppointmentsForDoctorDate: builder.query({
-      queryFn: ({ doctorCode, date }) => ({
-        data: getAppointments().filter((a) => a.doctorCode === doctorCode && a.date === date),
+      query: ({ doctorCode, date }) => ({
+        url: '/appointments',
+        params: { doctorCode, date },
+      }),
+      providesTags: ['Appointments'],
+    }),
+    getAppointmentsForUser: builder.query({
+      query: (userId) => ({
+        url: '/appointments',
+        params: { userId },
       }),
       providesTags: ['Appointments'],
     }),
     createAppointment: builder.mutation({
-      queryFn: (appointment) => {
-        const list = getAppointments();
-        const record = { ...appointment, id: generateId() };
-        list.push(record);
-        saveAppointments(list);
-        return { data: record };
-      },
+      query: (appointment) => ({
+        url: '/appointments',
+        method: 'POST',
+        data: appointment,
+      }),
+      invalidatesTags: ['Appointments'],
+    }),
+    deleteAppointment: builder.mutation({
+      query: (id) => ({
+        url: `/appointments/${id}`,
+        method: 'DELETE',
+      }),
       invalidatesTags: ['Appointments'],
     }),
 
-    // ---- Auth / profile ----------------------------------------------------
-    // No real auth server — plain records in localStorage compared
-    // client-side (see src/utils/auth.js for the caveats). Fine for a demo/
-    // portfolio project, not for anything handling real user data.
-    getUserByEmail: builder.query({
-      queryFn: (email) => ({ data: getUsers().filter((u) => u.email === email) }),
-      providesTags: ['Users'],
+    // ---- Auth / Profile ----------------------------------------------------
+    loginUser: builder.mutation({
+      query: (credentials) => ({
+        url: '/auth/login',
+        method: 'POST',
+        data: credentials,
+      }),
     }),
     signupUser: builder.mutation({
-      queryFn: (newUser) => {
-        const list = getUsers();
-        const record = { ...newUser, id: generateId() };
-        list.push(record);
-        saveUsers(list);
-        return { data: record };
-      },
-      invalidatesTags: ['Users'],
+      query: (newUser) => ({
+        url: '/auth/signup',
+        method: 'POST',
+        data: newUser,
+      }),
+    }),
+    verifyOtp: builder.mutation({
+      query: (payload) => ({
+        url: '/auth/verify-otp',
+        method: 'POST',
+        data: payload,
+      }),
+    }),
+    resendOtp: builder.mutation({
+      query: (payload) => ({
+        url: '/auth/resend-otp',
+        method: 'POST',
+        data: payload,
+      }),
+    }),
+    logoutUser: builder.mutation({
+      query: () => ({
+        url: '/auth/logout',
+        method: 'POST',
+      }),
     }),
     updateUser: builder.mutation({
-      queryFn: ({ id, ...patch }) => {
-        const list = getUsers();
-        const idx = list.findIndex((u) => u.id === id);
-        if (idx === -1) return { error: 'User not found' };
-        list[idx] = { ...list[idx], ...patch };
-        saveUsers(list);
-        return { data: list[idx] };
-      },
+      query: ({ id, ...patch }) => ({
+        url: `/users/${id}`,
+        method: 'PATCH',
+        data: patch,
+      }),
       invalidatesTags: ['Users'],
-    }),
-    // Profile page: every appointment (upcoming + past) for the logged-in
-    // patient, keyed by their internal user id (not the public UID).
-    getAppointmentsForUser: builder.query({
-      queryFn: (userId) => ({ data: getAppointments().filter((a) => a.userId === userId) }),
-      providesTags: ['Appointments'],
     }),
   }),
 });
@@ -104,10 +128,13 @@ export const {
   useGetDentistsQuery,
   useGetTestimonialsQuery,
   useGetAppointmentsForDoctorDateQuery,
-  useCreateAppointmentMutation,
-  useGetUserByEmailQuery,
-  useLazyGetUserByEmailQuery,
-  useSignupUserMutation,
-  useUpdateUserMutation,
   useGetAppointmentsForUserQuery,
+  useCreateAppointmentMutation,
+  useDeleteAppointmentMutation,
+  useLoginUserMutation,
+  useSignupUserMutation,
+  useVerifyOtpMutation,
+  useResendOtpMutation,
+  useLogoutUserMutation,
+  useUpdateUserMutation,
 } = apiSlice;

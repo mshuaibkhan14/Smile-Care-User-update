@@ -95,13 +95,31 @@ export default function Profile() {
               </>
             ) : (
               <Form layout="vertical" form={form} onFinish={handleSave}>
-                <Form.Item name="name" label="Name" rules={[{ required: true, message: 'Enter your name' }]}>
+                <Form.Item
+                  name="name"
+                  label="Name"
+                  rules={[
+                    { required: true, whitespace: true, message: 'Enter your name' },
+                    { min: 2, max: 50, message: 'Name must be 2–50 characters' },
+                  ]}
+                >
                   <Input size="large" />
                 </Form.Item>
-                <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
+                <Form.Item
+                  name="email"
+                  label="Email"
+                  rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}
+                >
                   <Input size="large" />
                 </Form.Item>
-                <Form.Item name="phone" label="Phone" rules={[{ required: true, message: 'Enter your phone number' }]}>
+                <Form.Item
+                  name="phone"
+                  label="Phone"
+                  rules={[
+                    { required: true, message: 'Enter your phone number' },
+                    { pattern: /^03\d{2}-?\d{7}$/, message: 'Use format 03xx-xxxxxxx' },
+                  ]}
+                >
                   <Input size="large" />
                 </Form.Item>
                 <div style={{ display: 'flex', gap: 12 }}>
