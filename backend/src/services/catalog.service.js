@@ -26,6 +26,63 @@ export const getAllTestimonials = async () => {
   return Testimonial.find().sort({ createdAt: 1 });
 };
 
+// Helper — multipart/form-data se aane wale schedule ko safe array banata hai
+const parseSchedule = (schedule) => {
+  if (Array.isArray(schedule)) return schedule;
+  if (typeof schedule === 'string') {
+    try {
+      const parsed = JSON.parse(schedule);
+      return Array.isArray(parsed)
+        ? parsed
+        : schedule.split(',').map((d) => d.trim()).filter(Boolean);
+    } catch {
+      return schedule.split(',').map((d) => d.trim()).filter(Boolean);
+    }
+  }
+  return [];
+};
+
+// Helper — doctor name se unique slug id banata hai (jaise "Dr. Ali Raza" -> "dr-ali-raza")
+const makeDoctorSlug = (name) =>
+  name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+// Admin only — Naya doctor add karne ki logic (Multer -> Cloudinary)
+export const createDentist = async (data, file) => {
+  const { name, specialization, experience, startTime, endTime } = data;
+  const schedule = parseSchedule(data.schedule);
+
+  if (!name || !specialization || !experience || !startTime || !endTime || schedule.length === 0) {
+    throw new ApiError(400, 'All doctor fields including schedule are required.');
+  }
+  if (!file) {
+    throw new ApiError(400, 'Doctor photo is required.');
+  }
+
+  let slug = makeDoctorSlug(name);
+  const existing = await Dentist.findOne({ id: slug });
+  if (existing) {
+    slug = `${slug}-${Date.now().toString(36)}`;
+  }
+
+  const uploaded = await uploadToCloudinary(file.path);
+
+  return Dentist.create({
+    id: slug,
+    name,
+    specialization,
+    experience,
+    schedule,
+    startTime,
+    endTime,
+    photo: uploaded.url,
+    photoPublicId: uploaded.publicId,
+  });
+};
+
 // Admin only — Doctor ka data + photo (Multer + Cloudinary) update karne ki logic
 export const updateDentist = async (id, data, file) => {
   const dentist = await Dentist.findOne({ id });
@@ -40,20 +97,8 @@ export const updateDentist = async (id, data, file) => {
   if (data.startTime) dentist.startTime = data.startTime;
   if (data.endTime) dentist.endTime = data.endTime;
 
-  // multipart/form-data mein schedule array string ya comma-separated aa sakta hai
   if (data.schedule) {
-    if (Array.isArray(data.schedule)) {
-      dentist.schedule = data.schedule;
-    } else if (typeof data.schedule === 'string') {
-      try {
-        const parsed = JSON.parse(data.schedule);
-        dentist.schedule = Array.isArray(parsed)
-          ? parsed
-          : data.schedule.split(',').map((d) => d.trim()).filter(Boolean);
-      } catch {
-        dentist.schedule = data.schedule.split(',').map((d) => d.trim()).filter(Boolean);
-      }
-    }
+    dentist.schedule = parseSchedule(data.schedule);
   }
 
   // Agar admin ne nayi image file bheji hai to pehle Cloudinary par upload karo

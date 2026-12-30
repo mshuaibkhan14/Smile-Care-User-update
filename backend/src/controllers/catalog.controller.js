@@ -23,6 +23,11 @@ export const getTestimonials = asyncHandler(async (req, res) => {
   res.status(200).json(testimonials);
 });
 
+export const createDentist = asyncHandler(async (req, res) => {
+  const dentist = await catalogService.createDentist(req.body, req.file);
+  res.status(201).json(dentist);
+});
+
 export const updateDentist = asyncHandler(async (req, res) => {
   const dentist = await catalogService.updateDentist(req.params.id, req.body, req.file);
   res.status(200).json(dentist);

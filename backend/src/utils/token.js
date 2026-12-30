@@ -20,19 +20,21 @@ export const generateRefreshToken = (user) => {
 
 // Refresh Token ko sirf httpOnly cookie mein save karta hai (DB mein save nahi hoga)
 export const setRefreshCookie = (res, token) => {
+  const isProd = process.env.NODE_ENV === 'production';
   res.cookie('refreshToken', token, {
     httpOnly: true, // JavaScript is cookie ko read nahi kar sakta (XSS protection)
-    secure: process.env.NODE_ENV === 'production', // Production (HTTPS) mein true
-    sameSite: 'lax', // CSRF se basic bachao
+    secure: isProd, // Production (HTTPS) mein true
+    sameSite: isProd ? 'none' : 'lax', // Alag domains (Render + Vercel) ke liye production mein 'none'
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days milliseconds mein
   });
 };
 
 // Logout par refresh token cookie clear karne ke liye
 export const clearRefreshCookie = (res) => {
+  const isProd = process.env.NODE_ENV === 'production';
   res.clearCookie('refreshToken', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
   });
 };

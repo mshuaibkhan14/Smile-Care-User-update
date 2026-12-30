@@ -16,6 +16,7 @@ import {
   message,
 } from 'antd';
 import {
+  PlusOutlined,
   EditOutlined,
   DeleteOutlined,
   LogoutOutlined,
@@ -33,6 +34,7 @@ export default function DoctorsDashboard({ adminUser, onLogout }) {
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingDoctor, setEditingDoctor] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [form] = Form.useForm();
@@ -54,6 +56,13 @@ export default function DoctorsDashboard({ adminUser, onLogout }) {
     fetchDoctors();
   }, []);
 
+  const openAddModal = () => {
+    setEditingDoctor(null);
+    setSelectedFile(null);
+    form.resetFields();
+    setModalOpen(true);
+  };
+
   const openEditModal = (doctor) => {
     setEditingDoctor(doctor);
     setSelectedFile(null);
@@ -65,9 +74,11 @@ export default function DoctorsDashboard({ adminUser, onLogout }) {
       startTime: doctor.startTime,
       endTime: doctor.endTime,
     });
+    setModalOpen(true);
   };
 
   const closeModal = () => {
+    setModalOpen(false);
     setEditingDoctor(null);
     setSelectedFile(null);
     form.resetFields();
@@ -87,8 +98,13 @@ export default function DoctorsDashboard({ adminUser, onLogout }) {
     return false; // Auto upload band — Save button par form-data ke sath jayega
   };
 
-  // Doctor info + optional photo upload (Multer -> Cloudinary)
+  // Doctor add ya edit (+ optional photo upload on edit, required on add)
   const handleSave = async (values) => {
+    if (!editingDoctor && !selectedFile) {
+      message.error('Please select a doctor photo.');
+      return;
+    }
+
     setSaving(true);
     try {
       const formData = new FormData();
@@ -103,15 +119,22 @@ export default function DoctorsDashboard({ adminUser, onLogout }) {
         formData.append('photo', selectedFile);
       }
 
-      const res = await api.patch(`/dentists/${editingDoctor.id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      setDoctors((prev) => prev.map((d) => (d.id === editingDoctor.id ? res.data : d)));
-      message.success('Doctor updated successfully!');
+      if (editingDoctor) {
+        const res = await api.patch(`/dentists/${editingDoctor.id}`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        setDoctors((prev) => prev.map((d) => (d.id === editingDoctor.id ? res.data : d)));
+        message.success('Doctor updated successfully!');
+      } else {
+        const res = await api.post('/dentists', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        setDoctors((prev) => [...prev, res.data]);
+        message.success('Doctor added successfully!');
+      }
       closeModal();
     } catch (err) {
-      message.error(err.response?.data?.message || 'Failed to update doctor.');
+      message.error(err.response?.data?.message || 'Failed to save doctor.');
     } finally {
       setSaving(false);
     }
@@ -221,6 +244,11 @@ export default function DoctorsDashboard({ adminUser, onLogout }) {
       </Header>
 
       <Content style={{ padding: 24, maxWidth: 1200, width: '100%', margin: '0 auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+          <Button type="primary" icon={<PlusOutlined />} size="large" onClick={openAddModal}>
+            Add Doctor
+          </Button>
+        </div>
         <Table
           rowKey="id"
           columns={columns}
@@ -232,8 +260,8 @@ export default function DoctorsDashboard({ adminUser, onLogout }) {
       </Content>
 
       <Modal
-        open={Boolean(editingDoctor)}
-        title={`Edit ${editingDoctor?.name || 'Doctor'}`}
+        open={modalOpen}
+        title={editingDoctor ? `Edit ${editingDoctor.name}` : 'Add New Doctor'}
         onCancel={closeModal}
         footer={null}
         destroyOnHidden
